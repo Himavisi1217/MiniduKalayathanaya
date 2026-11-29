@@ -128,7 +128,8 @@ siteNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () 
 const inquiryForm = document.querySelector('#inquiry-form');
 if (inquiryForm) {
   const EMAILJS_SERVICE_ID = 'service_ldmzj4h';
-  const EMAILJS_TEMPLATE_ID = 'template_lypt0ct';
+  const EMAILJS_CUSTOMER_TEMPLATE_ID = 'template_jvlqjdh';
+  const EMAILJS_NOTIFICATION_TEMPLATE_ID = 'template_lypt0ct';
   const EMAILJS_PUBLIC_KEY = 'uy-4PiG72HdDCbiO8';
   const deliveryMethod = inquiryForm.querySelector('#delivery-method');
   const emailInput = inquiryForm.querySelector('#email');
@@ -146,7 +147,7 @@ if (inquiryForm) {
     submitLabel.textContent = emailSelected ? 'Send enquiry by email' : 'Continue to WhatsApp';
     inquiryStatus.removeAttribute('data-status');
     inquiryStatus.textContent = emailSelected
-      ? 'Your enquiry will be sent by email.'
+      ? 'Your enquiry will be sent to our team, and a confirmation email will be sent to you.'
       : 'Your enquiry will open in WhatsApp so you can review it.';
   }
 
@@ -181,19 +182,37 @@ if (inquiryForm) {
     submitButton.disabled = true;
     submitLabel.textContent = 'Sending email...';
     inquiryStatus.removeAttribute('data-status');
-    inquiryStatus.textContent = 'Sending your enquiry by email...';
-    try {
-      await window.emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, inquiryForm);
-      inquiryStatus.dataset.status = 'success';
-      inquiryStatus.textContent = 'Your enquiry was sent by email. Thank you.';
-    } catch (error) {
-      console.error('EmailJS failed to send the enquiry.', error);
-      inquiryStatus.dataset.status = 'error';
-      inquiryStatus.textContent = 'Email could not be sent. Please try WhatsApp or try again later.';
-    } finally {
-      submitButton.disabled = false;
-      submitLabel.textContent = deliveryMethod.value === 'email' ? 'Send enquiry by email' : 'Continue to WhatsApp';
+    inquiryStatus.textContent = 'Sending your enquiry and confirmation email...';
+    const sendTemplate = templateId => Promise.resolve().then(() =>
+      window.emailjs.sendForm(EMAILJS_SERVICE_ID, templateId, inquiryForm)
+    );
+    const [customerResult, notificationResult] = await Promise.allSettled([
+      sendTemplate(EMAILJS_CUSTOMER_TEMPLATE_ID),
+      sendTemplate(EMAILJS_NOTIFICATION_TEMPLATE_ID)
+    ]);
+    const customerEmailSent = customerResult.status === 'fulfilled';
+    const notificationSent = notificationResult.status === 'fulfilled';
+    if (customerResult.status === 'rejected') {
+      console.error('EmailJS failed to send the customer confirmation.', customerResult.reason);
     }
+    if (notificationResult.status === 'rejected') {
+      console.error('EmailJS failed to send the business notification.', notificationResult.reason);
+    }
+    if (customerEmailSent && notificationSent) {
+      inquiryStatus.dataset.status = 'success';
+      inquiryStatus.textContent = 'Your enquiry was sent to our team, and a confirmation email was sent to you.';
+    } else if (notificationSent) {
+      inquiryStatus.dataset.status = 'partial';
+      inquiryStatus.textContent = 'Your enquiry reached our team, but the confirmation email could not be sent.';
+    } else if (customerEmailSent) {
+      inquiryStatus.dataset.status = 'partial';
+      inquiryStatus.textContent = 'A confirmation email was sent, but we could not notify our team. Please contact us by WhatsApp.';
+    } else {
+      inquiryStatus.dataset.status = 'error';
+      inquiryStatus.textContent = 'We could not send your enquiry or confirmation email. Please try WhatsApp or try again later.';
+    }
+    submitButton.disabled = false;
+    submitLabel.textContent = deliveryMethod.value === 'email' ? 'Send enquiry by email' : 'Continue to WhatsApp';
   });
 }
 
