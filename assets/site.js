@@ -125,19 +125,77 @@ siteNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () 
   siteNav.classList.remove('is-open');
 }));
 
-document.querySelector('#inquiry-form')?.addEventListener('submit', event => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const lines = [
-    'Hello Minidu Kalayathanaya, I would like to make an enquiry.',
-    `Name: ${data.get('name')}`,
-    `Occasion: ${data.get('occasion')}`,
-    data.get('date') ? `Event date: ${data.get('date')}` : '',
-    data.get('location') ? `Event location: ${data.get('location')}` : '',
-    data.get('message') ? `Details: ${data.get('message')}` : ''
-  ].filter(Boolean);
-  window.open(`https://wa.me/94777792951?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
-});
+const inquiryForm = document.querySelector('#inquiry-form');
+if (inquiryForm) {
+  const EMAILJS_SERVICE_ID = 'service_ldmzj4h';
+  const EMAILJS_TEMPLATE_ID = 'template_lypt0ct';
+  const EMAILJS_PUBLIC_KEY = 'uy-4PiG72HdDCbiO8';
+  const deliveryMethod = inquiryForm.querySelector('#delivery-method');
+  const emailInput = inquiryForm.querySelector('#email');
+  const emailRequiredIndicator = inquiryForm.querySelector('#email-required-indicator');
+  const submitButton = inquiryForm.querySelector('.form-submit');
+  const submitLabel = inquiryForm.querySelector('.form-submit-label');
+  const inquiryStatus = inquiryForm.querySelector('#inquiry-status');
+
+  if (window.emailjs) window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+  function updateDeliveryOptions() {
+    const emailSelected = deliveryMethod.value === 'email';
+    emailInput.required = emailSelected;
+    emailRequiredIndicator.hidden = !emailSelected;
+    submitLabel.textContent = emailSelected ? 'Send enquiry by email' : 'Continue to WhatsApp';
+    inquiryStatus.removeAttribute('data-status');
+    inquiryStatus.textContent = emailSelected
+      ? 'Your enquiry will be sent by email.'
+      : 'Your enquiry will open in WhatsApp so you can review it.';
+  }
+
+  deliveryMethod.addEventListener('change', updateDeliveryOptions);
+  updateDeliveryOptions();
+
+  inquiryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = new FormData(inquiryForm);
+
+    if (deliveryMethod.value === 'whatsapp') {
+      const lines = [
+        'Hello Minidu Kalayathanaya, I would like to make an enquiry.',
+        `Name: ${data.get('name')}`,
+        data.get('email') ? `Email: ${data.get('email')}` : '',
+        `Occasion: ${data.get('occasion')}`,
+        data.get('date') ? `Event date: ${data.get('date')}` : '',
+        data.get('location') ? `Event location: ${data.get('location')}` : '',
+        data.get('message') ? `Details: ${data.get('message')}` : ''
+      ].filter(Boolean);
+      window.open(`https://wa.me/94777792951?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (!window.emailjs || typeof window.emailjs.sendForm !== 'function') {
+      console.error('EmailJS is unavailable; the enquiry could not be sent.');
+      inquiryStatus.dataset.status = 'error';
+      inquiryStatus.textContent = 'Email is unavailable right now. Please choose WhatsApp or try again later.';
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitLabel.textContent = 'Sending email...';
+    inquiryStatus.removeAttribute('data-status');
+    inquiryStatus.textContent = 'Sending your enquiry by email...';
+    try {
+      await window.emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, inquiryForm);
+      inquiryStatus.dataset.status = 'success';
+      inquiryStatus.textContent = 'Your enquiry was sent by email. Thank you.';
+    } catch (error) {
+      console.error('EmailJS failed to send the enquiry.', error);
+      inquiryStatus.dataset.status = 'error';
+      inquiryStatus.textContent = 'Email could not be sent. Please try WhatsApp or try again later.';
+    } finally {
+      submitButton.disabled = false;
+      submitLabel.textContent = deliveryMethod.value === 'email' ? 'Send enquiry by email' : 'Continue to WhatsApp';
+    }
+  });
+}
 
 const yearDisplay = document.querySelector('#year');
 if (yearDisplay) yearDisplay.textContent = new Date().getFullYear();

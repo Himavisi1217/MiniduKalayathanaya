@@ -197,6 +197,8 @@ h1 em, h2 em { color: var(--gold); font-weight: 400; }
 .inquiry-form input::placeholder, .inquiry-form textarea::placeholder { color: #9b9188; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .form-submit { width: 100%; margin-top: 1.25rem; border: 0; }
+.form-submit .form-submit-label { color: inherit; font-size: inherit; }
+.form-submit:disabled { opacity: .65; cursor: wait; }
 .form-privacy { margin: .7rem 0 0; color: #897f77; text-align: center; font-size: .65rem; }
 
 .site-footer { padding: 3.5rem max(calc((100% - 1080px) / 2), 8vw) 1.2rem; background: var(--wine-deep); color: #f8f0e6; }
@@ -445,10 +447,10 @@ h1 em, h2 em { color: var(--wine); }
 .text-link:hover { color: #35131d; border-color: #35131d; }
 
 .hero {
-  left: 50%;
-  width: 100vw;
+  left: 0;
+  width: 100%;
   min-height: 680px;
-  margin-left: -50vw;
+  margin-left: 0;
   padding: 0;
   overflow: hidden;
   display: grid;
@@ -564,6 +566,8 @@ h1 em, h2 em { color: var(--wine); }
 .inquiry-form { grid-column: 1; grid-row: 1; background: rgba(255,255,255,.04); box-shadow: none; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; }
 .form-heading > span { color: #521a26; }
 .form-heading p, .form-privacy { color: #aaa; }
+.form-privacy[data-status="success"] { color: #a7d7ad; }
+.form-privacy[data-status="error"] { color: #f0a3a3; }
 .inquiry-form label { color: #fff; }
 .inquiry-form label span { color: #521a26; }
 .inquiry-form input, .inquiry-form select, .inquiry-form textarea { background-color: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 4px; color: #fff; }
