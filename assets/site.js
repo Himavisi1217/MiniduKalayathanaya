@@ -159,17 +159,16 @@ if (inquiryForm) {
     const data = new FormData(inquiryForm);
 
     if (deliveryMethod.value === 'whatsapp') {
-      const occasion = data.get('occasion');
       const lines = [
-        `Hi Minidu Kalayathanaya. I would like to get more details about ${occasion} from the form.`,
+        'Hello Minidu Kalayathanaya, I would like to make an enquiry.',
         `Name: ${data.get('name')}`,
         data.get('email') ? `Email: ${data.get('email')}` : '',
-        `Occasion: ${occasion}`,
+        `Occasion: ${data.get('occasion')}`,
         data.get('date') ? `Event date: ${data.get('date')}` : '',
         data.get('location') ? `Event location: ${data.get('location')}` : '',
         data.get('message') ? `Details: ${data.get('message')}` : ''
       ].filter(Boolean);
-      window.open(`https://wa.me/94769483078?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+      window.open(`https://wa.me/94777792951?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
       return;
     }
 
