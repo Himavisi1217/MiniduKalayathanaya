@@ -165,16 +165,16 @@
         <p class="form-privacy-note">We use your details to respond to this enquiry and send the confirmation through EmailJS, or through WhatsApp if selected. This site also loads fonts from Google and map tiles from OpenStreetMap; those providers may receive your IP address and browser request data. Please avoid sharing sensitive personal information.</p>
         <label for="delivery-method">Send your enquiry by</label>
         <select id="delivery-method" name="delivery_method">
-          <option value="email" selected>Email</option>
-          <option value="whatsapp">WhatsApp</option>
+          <option value="email">Email</option>
+          <option value="whatsapp" selected>WhatsApp</option>
         </select>
         <label for="name">Your name <span>*</span></label><input id="name" name="name" autocomplete="name" required placeholder="How should we address you?">
-        <label for="email">Email address <span id="email-required-indicator">*</span></label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="email">Email address <span id="email-required-indicator">*</span></label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
         <label for="occasion">What are you planning? <span>*</span></label><select id="occasion" name="occasion" required><option value="" disabled selected>Choose an occasion</option><option>Wedding / poruwa ceremony</option><option>Buddhist devotional event</option><option>Cultural event or tradition</option><option>Dancing classes</option><option>Something else</option></select>
         <div class="form-row"><div><label for="date">Event date</label><input id="date" name="date" type="date"></div><div><label for="location">Event location</label><input id="location" name="location" placeholder="Town or venue"></div></div>
         <label for="message">A little about your plans</label><textarea id="message" name="message" rows="4" placeholder="What would you like us to know?"></textarea>
-        <button class="button button-dark form-submit" type="submit"><span class="form-submit-label">Send enquiry by email</span><span aria-hidden="true">*</span></button>
-        <p class="form-privacy" id="inquiry-status" role="status" aria-live="polite">Your enquiry will be sent to our team, and a confirmation email will be sent to you.</p>
+        <button class="button button-dark form-submit" type="submit"><span class="form-submit-label">Continue to WhatsApp</span><span aria-hidden="true">*</span></button>
+        <p class="form-privacy" id="inquiry-status" role="status" aria-live="polite">Your enquiry will open in WhatsApp so you can review it.</p>
       </form>
     </section>
   </main>
