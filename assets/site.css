@@ -389,7 +389,8 @@ body.motion-ready .gallery-item.reveal { transition-delay: var(--reveal-delay, 0
   .footer-bottom { display: grid; grid-template-columns: 1fr 1fr; row-gap: .7rem; font-size: .54rem; }
   .footer-bottom > span:nth-child(2) { text-align: right; }
   .footer-bottom a { grid-column: 1 / -1; }
-  .floating-whatsapp { right: .8rem; bottom: .8rem; padding: .65rem .85rem; font-size: .72rem; }
+  .floating-whatsapp { right: .8rem; bottom: .8rem; min-height: 44px; padding: .5rem .65rem; font-size: .66rem; }
+  .floating-whatsapp svg { width: 18px; height: 18px; flex-basis: 18px; }
   .floating-top { right: .8rem; bottom: 5.1rem; width: 42px; height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -723,4 +724,5 @@ h1 em, h2 em { color: var(--wine); }
   .gallery-item,
   .gallery-preview-grid .gallery-item,
   .work-gallery-grid .gallery-item { margin-bottom: .6rem; }
+  .floating-whatsapp { display: none; }
 }
